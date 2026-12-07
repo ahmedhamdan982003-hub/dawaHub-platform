@@ -4,9 +4,9 @@ const { authenticate, authorizeRole } = require('../middlewares/authMiddleware')
 
 const router = express.Router();
 
-// ==========================================
+
 // 1. إنشاء طلب شراء جديد (للمشترين فقط)
-// ==========================================
+
 router.post('/', authenticate, authorizeRole('buyer'), async (req, res, next) => {
   const { items } = req.body; // مصفوفة تحتوي على: [{ inventory_batch_id, quantity }]
   const buyerId = req.user.userId;
@@ -114,9 +114,8 @@ router.post('/', authenticate, authorizeRole('buyer'), async (req, res, next) =>
   }
 });
 
-// ==========================================
 // 2. عرض طلبات المشتري السابقة (My Orders)
-// ==========================================
+
 router.get('/my-orders', authenticate, authorizeRole('buyer'), async (req, res, next) => {
   const buyerId = req.user.userId;
 
@@ -130,6 +129,47 @@ router.get('/my-orders', authenticate, authorizeRole('buyer'), async (req, res, 
     );
 
     res.json({ orders: result.rows });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// 3. عرض تفاصيل فاتورة محددة (View Invoice)
+
+router.get('/:orderId', authenticate, authorizeRole('buyer'), async (req, res, next) => {
+  const { orderId } = req.params;
+  const buyerId = req.user.userId;
+
+  try {
+    // جلب بيانات الطلب الرئيسية والتأكد أنه يخص هذا المشتري
+    const orderResult = await pool.query(
+      `SELECT id, status, subtotal, discount_total, total, created_at
+       FROM orders
+       WHERE id = $1 AND buyer_id = $2`,
+      [orderId, buyerId]
+    );
+
+    const order = orderResult.rows.at(0);
+    if (!order) {
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+
+    // جلب تفاصيل الأدوية داخل الفاتورة مع اسم الصيدلية
+    const itemsResult = await pool.query(
+      `SELECT oi.id, oi.product_name_snapshot, oi.quantity, oi.unit_price, oi.line_total, sp.pharmacy_name
+       FROM order_items oi
+       JOIN inventory_batches ib ON oi.inventory_batch_id = ib.id
+       JOIN seller_profiles sp ON ib.seller_id = sp.user_id
+       WHERE oi.order_id = $1`,
+      [orderId]
+    );
+
+    res.json({
+      invoice: {
+        ...order,
+        items: itemsResult.rows
+      }
+    });
   } catch (error) {
     next(error);
   }

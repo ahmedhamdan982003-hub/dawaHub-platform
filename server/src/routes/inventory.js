@@ -86,35 +86,55 @@ router.post('/batches', authenticate, authorizeRole('seller'), async (req, res, 
 });
 
 
-//  عرض الأدوية المخفضة المتاحة في السوق (متاح للجميع)
+// 3. عرض الأدوية المتاحة في السوق مع البحث والفلترة
 
 router.get('/batches', async (req, res, next) => {
-  try {
-    // جلب الدفعات التي لم تنتهِ صلاحيتها بعد وتتوفر بها كمية
-    const result = await pool.query(
-      `SELECT 
-         ib.id AS batch_id,
-         ib.batch_number,
-         ib.expires_on,
-         ib.quantity_available,
-         ib.unit_price,
-         p.id AS product_id,
-         p.name AS product_name,
-         p.description,
-         p.is_otc,
-         c.name AS category_name,
-         sp.pharmacy_name,
-         sp.address AS pharmacy_address
-       FROM inventory_batches ib
-       JOIN products p ON ib.product_id = p.id
-       LEFT JOIN categories c ON p.category_id = c.id
-       JOIN seller_profiles sp ON ib.seller_id = sp.user_id
-       WHERE ib.quantity_available > 0 
-         AND ib.expires_on >= CURRENT_DATE
-         AND p.is_active = true
-       ORDER BY ib.expires_on ASC`
-    );
+  const { search, category_id } = req.query;
 
+  try {
+    const conditions = [
+      'ib.quantity_available > 0',
+      'ib.expires_on >= CURRENT_DATE',
+      'p.is_active = true'
+    ];
+    const values = [];
+
+    // إذا كتب المستخدم كلمة في مربع البحث (يبحث عن اسم الدواء أو الصيدلية أو التصنيف)
+    if (search) {
+      values.push(`%${search.trim()}%`);
+      const idx = values.length;
+      conditions.push(`(p.name ILIKE $${idx} OR sp.pharmacy_name ILIKE $${idx} OR c.name ILIKE $${idx})`);
+    }
+
+    // إذا اختار المستخدم تصنيفاً محدداً من القائمة المنسدلة
+    if (category_id) {
+      values.push(category_id);
+      conditions.push(`p.category_id = $${values.length}`);
+    }
+
+    const query = `
+      SELECT 
+        ib.id AS batch_id,
+        ib.batch_number,
+        ib.expires_on,
+        ib.quantity_available,
+        ib.unit_price,
+        p.id AS product_id,
+        p.name AS product_name,
+        p.description,
+        p.is_otc,
+        c.name AS category_name,
+        sp.pharmacy_name,
+        sp.address AS pharmacy_address
+      FROM inventory_batches ib
+      JOIN products p ON ib.product_id = p.id
+      LEFT JOIN categories c ON p.category_id = c.id
+      JOIN seller_profiles sp ON ib.seller_id = sp.user_id
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY ib.expires_on ASC
+    `;
+
+    const result = await pool.query(query, values);
     res.json({ available_batches: result.rows });
   } catch (error) {
     next(error);
