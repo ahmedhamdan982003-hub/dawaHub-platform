@@ -111,17 +111,19 @@ After pulling these changes, make sure to:
 - `POST /` — *(Seller / Admin)* Add a new product to the catalog.
   - Body: `{ "category_id": 1, "name": "...", "description": "...", "product_code": "...", "is_otc": true }`
 
-### Inventory & Seller Profiles (`/api/v1/inventory`)
-- `POST /profile` — *(Seller)* Create or update pharmacy profile details.
-  - Body: `{ "pharmacy_name": "...", "registration_number": "...", "address": "..." }`
-- `POST /batches` — *(Seller)* Add a near-expiry batch to inventory.
-  - Body: `{ "product_id": 1, "batch_number": "...", "expires_on": "YYYY-MM-DD", "quantity_available": 10, "unit_price": 25.00 }`
-- `GET /batches` — *(Public)* List available non-expired batches sorted by nearest expiry date.
+### Inventory & Seller Profiles (/api/v1/inventory)
+- POST /profile — (Seller) Create or update pharmacy profile details.
+  - Body: { "pharmacy_name": "...", "registration_number": "...", "address": "..." }
+- POST /batches — (Seller) Add a near-expiry batch to inventory.
+  - Body: { "product_id": 1, "batch_number": "...", "expires_on": "YYYY-MM-DD", "quantity_available": 10, "unit_price": 25.00 }
+- GET /batches — (Public) List available non-expired batches sorted by nearest expiry date.
+  - Optional Query Params: ?search=keyword&category_id=1
 
-### Orders (`/api/v1/orders`)
-- `POST /` — *(Buyer)* Place a new order and automatically deduct inventory stock.
-  - Body: `{ "items": [{ "inventory_batch_id": 1, "quantity": 2 }] }`
-- `GET /my-orders` — *(Buyer)* Retrieve the authenticated buyer's order history.
+### Orders (/api/v1/orders)
+- POST / — (Buyer) Place a new order and automatically deduct inventory stock.
+  - Body: { "items": [{ "inventory_batch_id": 1, "quantity": 2 }] }
+- GET /my-orders — (Buyer) Retrieve the authenticated buyer's order history.
+- GET /:orderId — (Buyer) Retrieve full invoice details and items for a specific order.
 
 ### Admin (`/api/v1/admin`)
 - `GET /sellers` — *(Admin)* List all registered pharmacies and their approval status.
