@@ -1,0 +1,107 @@
+<div class="container page">
+  <h1 class="page-title cart-title">{{ 'cart.title' | t }}</h1>
+
+  @if (cart.items().length === 0) {
+    <div class="state-message">
+      <p>{{ 'cart.empty' | t }}</p>
+      <a class="btn btn-primary" routerLink="/products">{{ 'cart.startShopping' | t }}</a>
+    </div>
+  } @else {
+    <div class="layout">
+      <section aria-labelledby="items-heading">
+        <h2 id="items-heading" class="section-title">{{ 'cart.items' | t }}</h2>
+
+        <ul class="items">
+          @for (item of cart.items(); track item.product.batch_id) {
+            <li class="item card">
+              <a class="image" [routerLink]="['/products', item.product.batch_id]">
+                <img
+                  [src]="item.product.image_url || 'images/product-placeholder.svg'"
+                  [alt]="'common.productImage' | t: { name: item.product.product_name }"
+                />
+              </a>
+
+              <div class="item-body">
+                <div class="item-head">
+                  <a class="name" [routerLink]="['/products', item.product.batch_id]">
+                    <bdi>{{ item.product.product_name }}</bdi>
+                  </a>
+                  <button
+                    type="button"
+                    class="link-button remove"
+                    (click)="cart.remove(item.product.batch_id)"
+                  >
+                    {{ 'cart.remove' | t }}
+                  </button>
+                </div>
+
+                <p class="label">{{ 'cart.price' | t }}</p>
+                <p class="prices">
+                  <span class="amount">{{ price(item.product) | egp }}</span>
+                  @if (originalPrice(item.product); as original) {
+                    <span class="price-old">{{ original | egp }}</span>
+                    <span class="save text-success">
+                      {{ 'details.save' | t: { percent: discountPercent(item.product) } }}
+                    </span>
+                  }
+                </p>
+
+                <app-quantity-stepper
+                  [value]="item.quantity"
+                  (valueChange)="setQuantity(item, $event)"
+                  [max]="item.product.quantity_available"
+                />
+
+                <p class="expiry">
+                  @if (isUrgentExpiry(item.product)) {
+                    <span class="text-danger">{{ 'details.urgent' | t }}</span>
+                  }
+                  {{ 'common.expiration' | t }}
+                  <span class="ltr">{{ item.product.expires_on | date: 'dd/MM/yyyy' }}</span>
+                </p>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <aside class="summary card" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">{{ 'cart.summary' | t }}</h2>
+        <dl>
+          <div>
+            <dt>{{ 'cart.subtotal' | t: { count: cart.count() } }}</dt>
+            <dd>{{ cart.subtotal() | egp }}</dd>
+          </div>
+          @if (cart.savings() > 0) {
+            <div>
+              <dt>{{ 'cart.savings' | t }}</dt>
+              <dd class="text-success">-{{ cart.savings() | egp }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'cart.shipping' | t }}</dt>
+            <dd class="small">{{ 'cart.shippingAtCheckout' | t }}</dd>
+          </div>
+          <div class="total">
+            <dt>{{ 'cart.total' | t }}</dt>
+            <dd>{{ cart.subtotal() | egp }}</dd>
+          </div>
+        </dl>
+        <a class="btn btn-dark btn-block checkout" routerLink="/checkout">{{
+          'cart.checkout' | t
+        }}</a>
+      </aside>
+    </div>
+  }
+
+  @if (recommended().length > 0) {
+    <section class="recommended">
+      <h2 class="section-title">{{ 'details.recommended' | t }}</h2>
+      <div class="recommended-grid">
+        @for (item of recommended(); track item.batch_id) {
+          <app-product-card [product]="item" variant="compact" />
+        }
+      </div>
+    </section>
+  }
+</div>

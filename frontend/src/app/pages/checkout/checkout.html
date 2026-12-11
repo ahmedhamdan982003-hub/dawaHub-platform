@@ -1,0 +1,141 @@
+<div class="container page">
+  <h1 class="title">{{ 'checkout.title' | t }}</h1>
+
+  <form class="layout" [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+    <section aria-labelledby="shipping-heading">
+      <h2 id="shipping-heading" class="section-title">{{ 'checkout.shippingInfo' | t }}</h2>
+
+      <div class="field">
+        <label for="full_name">{{ 'checkout.fullName' | t }}</label>
+        <input
+          id="full_name"
+          class="input"
+          formControlName="full_name"
+          autocomplete="name"
+          [class.invalid]="showError('full_name')"
+        />
+        @if (showError('full_name')) {
+          <span class="field-error">{{ 'checkout.required' | t }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="mobile">{{ 'checkout.mobile' | t }}</label>
+        <input
+          id="mobile"
+          class="input ltr"
+          formControlName="mobile"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel"
+          placeholder="01xxxxxxxxx"
+          [class.invalid]="showError('mobile')"
+        />
+        @if (showError('mobile')) {
+          <span class="field-error">
+            {{
+              (form.controls.mobile.hasError('required')
+                ? 'checkout.required'
+                : 'checkout.mobileInvalid'
+              ) | t
+            }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="address">{{ 'checkout.address' | t }}</label>
+        <input
+          id="address"
+          class="input"
+          formControlName="address"
+          autocomplete="street-address"
+          [class.invalid]="showError('address')"
+        />
+        @if (showError('address')) {
+          <span class="field-error">{{ 'checkout.required' | t }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="city">{{ 'checkout.city' | t }}</label>
+        <input
+          id="city"
+          class="input"
+          formControlName="city"
+          autocomplete="address-level2"
+          [class.invalid]="showError('city')"
+        />
+        @if (showError('city')) {
+          <span class="field-error">{{ 'checkout.required' | t }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">{{ 'checkout.email' | t }}</label>
+        <input
+          id="email"
+          class="input"
+          formControlName="email"
+          type="email"
+          autocomplete="email"
+          [class.invalid]="showError('email')"
+        />
+        @if (showError('email')) {
+          <span class="field-error">
+            {{
+              (form.controls.email.hasError('required')
+                ? 'checkout.required'
+                : 'checkout.emailInvalid'
+              ) | t
+            }}
+          </span>
+        }
+      </div>
+
+      <p class="payment">{{ 'checkout.payment' | t }}</p>
+    </section>
+
+    <aside class="side">
+      <div class="review card">
+        <h2>{{ 'checkout.review' | t }}</h2>
+        <ul>
+          @for (item of cart.items(); track item.product.batch_id) {
+            <li>
+              <bdi>{{ item.product.product_name }}</bdi> ({{ item.quantity }}):
+              {{ price(item.product) * item.quantity | egp }}
+            </li>
+          }
+        </ul>
+        <dl>
+          <div>
+            <dt>{{ 'checkout.subtotal' | t }}</dt>
+            <dd>{{ cart.subtotal() | egp }}</dd>
+          </div>
+          @if (cart.savings() > 0) {
+            <div>
+              <dt>{{ 'checkout.savings' | t }}</dt>
+              <dd class="text-success">-{{ cart.savings() | egp }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'checkout.shipping' | t }}</dt>
+            <dd>{{ shippingFee | egp }}</dd>
+          </div>
+          <div class="total">
+            <dt>{{ 'checkout.finalTotal' | t }}</dt>
+            <dd>{{ finalTotal() | egp }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      @if (errorMessage(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" class="btn btn-dark btn-block place" [disabled]="submitting()">
+        {{ (submitting() ? 'checkout.placing' : 'checkout.placeOrder') | t }}
+      </button>
+    </aside>
+  </form>
+</div>

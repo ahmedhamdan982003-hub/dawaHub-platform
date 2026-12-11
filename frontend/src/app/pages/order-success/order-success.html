@@ -1,0 +1,40 @@
+<div class="container page">
+  <section class="card-box" aria-labelledby="success-heading">
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="40" height="40">
+        <path
+          d="M6 12.5l4 4 8-9"
+          fill="none"
+          stroke="#fff"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+
+    <h1 id="success-heading">{{ 'success.title' | t }}</h1>
+    <p class="confirmed">{{ 'success.confirmed' | t }}</p>
+
+    <dl class="info">
+      <div>
+        <dt>{{ 'success.orderNumber' | t }}</dt>
+        <dd class="ltr">#DH-{{ order.orderId }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'success.delivery' | t }}</dt>
+        <dd>
+          <strong>{{ 'success.deliveryValue' | t }}</strong>
+        </dd>
+      </div>
+    </dl>
+
+    <p class="total">
+      <span>{{ 'success.totalPaid' | t }}</span>
+      <span>{{ order.total | egp }}</span>
+    </p>
+
+    <a class="btn btn-dark back" routerLink="/products">{{ 'success.back' | t }}</a>
+    <a class="track" routerLink="/orders">{{ 'success.track' | t }}</a>
+  </section>
+</div>

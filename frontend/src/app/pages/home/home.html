@@ -1,0 +1,32 @@
+<section class="container hero">
+  <img class="hero-image" src="images/hero.svg" [alt]="'home.heroAlt' | t" />
+
+  <div class="hero-text">
+    <h1>
+      <span>{{ 'home.titleLine1' | t }}</span>
+      <span>{{ 'home.titleLine2' | t }}</span>
+    </h1>
+    <p class="subtitle">{{ 'home.subtitle' | t }}</p>
+    <a class="btn btn-primary shop" routerLink="/products">{{ 'home.shop' | t }}</a>
+    <h2 id="featured-heading" class="section-title featured-title">{{ 'home.featured' | t }}</h2>
+  </div>
+</section>
+
+<section class="container featured" aria-labelledby="featured-heading">
+  @if (batches.isLoading()) {
+    <p class="state-message">{{ 'common.loading' | t }}</p>
+  } @else if (batches.error()) {
+    <div class="state-message">
+      <p>{{ 'common.loadError' | t }}</p>
+      <button type="button" class="btn btn-outline" (click)="batches.reload()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    @for (product of featured(); track product.batch_id) {
+      <app-product-card [product]="product" [showExpiry]="false" />
+    } @empty {
+      <p class="state-message">{{ 'home.noProducts' | t }}</p>
+    }
+  }
+</section>

@@ -1,0 +1,55 @@
+<button
+  type="button"
+  class="trigger"
+  role="combobox"
+  aria-haspopup="listbox"
+  [class.open]="open()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="listId"
+  [attr.aria-activedescendant]="open() ? optionId(activeIndex()) : null"
+  (click)="toggle()"
+  (keydown)="onKeydown($event)"
+>
+  <span class="label">{{ selectedLabel() }}</span>
+  <svg class="chevron" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+    <path
+      d="M5 7.5l5 5 5-5"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</button>
+
+@if (open()) {
+  <ul class="list" role="listbox" [id]="listId" [attr.aria-label]="ariaLabel() || null">
+    @for (option of options(); track $index) {
+      <li
+        role="option"
+        [id]="optionId($index)"
+        [class.active]="$index === activeIndex()"
+        [class.selected]="$index === selectedIndex()"
+        [attr.aria-selected]="$index === selectedIndex()"
+        (mouseenter)="activeIndex.set($index)"
+        (click)="choose($index)"
+      >
+        <span>{{ option.label }}</span>
+        @if ($index === selectedIndex()) {
+          <svg class="check" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path
+              d="M4.5 10.5l3.5 3.5 7.5-8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        }
+      </li>
+    }
+  </ul>
+}

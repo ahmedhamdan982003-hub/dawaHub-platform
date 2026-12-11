@@ -1,0 +1,113 @@
+<section class="intro">
+  <div class="container">
+    <h1 class="page-title">{{ 'products.title' | t }}</h1>
+    <p class="tagline">{{ 'products.tagline' | t }}</p>
+    <p class="subtitle">{{ 'products.subtitle' | t }}</p>
+  </div>
+</section>
+
+<section class="shop">
+  <div class="container layout">
+    <aside class="filters" aria-labelledby="filters-heading">
+      <h2 id="filters-heading">{{ 'products.filterSort' | t }}</h2>
+
+      <label class="visually-hidden" for="search">{{ 'products.search' | t }}</label>
+      <input
+        id="search"
+        class="filter-box search"
+        type="search"
+        [placeholder]="'products.search' | t"
+        [value]="search()"
+        (input)="onSearch($any($event.target).value)"
+      />
+
+      <app-select
+        [options]="categoryOptions()"
+        [value]="categoryId()"
+        (valueChange)="onCategory($event)"
+        [ariaLabel]="'products.category' | t"
+      />
+
+      <app-select
+        [options]="sortOptions()"
+        [value]="sort()"
+        (valueChange)="onSort($event)"
+        [ariaLabel]="'products.sortBy' | t"
+      />
+
+      <button
+        type="button"
+        class="filter-box toggle"
+        [class.on]="bigDiscountOnly()"
+        [attr.aria-pressed]="bigDiscountOnly()"
+        (click)="toggleBigDiscount()"
+      >
+        {{ 'products.discount50' | t }}
+      </button>
+
+      <hr />
+
+      @if (hasFilters()) {
+        <button type="button" class="link-button" (click)="clearFilters()">
+          {{ 'products.clearFilters' | t }}
+        </button>
+      }
+    </aside>
+
+    <div class="results">
+      @if (batches.isLoading() && batches.value().length === 0) {
+        <p class="state-message">{{ 'common.loading' | t }}</p>
+      } @else if (batches.error()) {
+        <div class="state-message">
+          <p>{{ 'common.loadError' | t }}</p>
+          <button type="button" class="btn btn-outline" (click)="batches.reload()">
+            {{ 'common.retry' | t }}
+          </button>
+        </div>
+      } @else {
+        <p class="count muted" aria-live="polite">
+          {{ 'products.results' | t: { count: filtered().length } }}
+        </p>
+
+        <div class="grid">
+          @for (product of pageItems(); track product.batch_id) {
+            <app-product-card [product]="product" />
+          } @empty {
+            <p class="state-message">{{ 'products.noResults' | t }}</p>
+          }
+        </div>
+
+        @if (totalPages() > 1) {
+          <nav class="pagination" aria-label="Pagination">
+            @if (currentPage() > 1) {
+              <button type="button" class="page-link" (click)="goTo(currentPage() - 1)">
+                {{ 'products.previous' | t }}
+              </button>
+            }
+            @for (number of pageNumbers(); track $index) {
+              @if (number === null) {
+                <span class="ellipsis">…</span>
+              } @else {
+                <button
+                  type="button"
+                  class="page-number"
+                  [class.current]="number === currentPage()"
+                  [attr.aria-current]="number === currentPage() ? 'page' : null"
+                  [attr.aria-label]="'products.page' | t: { page: number }"
+                  (click)="goTo(number)"
+                >
+                  {{ number }}
+                </button>
+              }
+            }
+            @if (currentPage() < totalPages()) {
+              <button type="button" class="page-link" (click)="goTo(currentPage() + 1)">
+                {{ 'products.next' | t }}
+              </button>
+            }
+          </nav>
+        }
+      }
+    </div>
+  </div>
+</section>

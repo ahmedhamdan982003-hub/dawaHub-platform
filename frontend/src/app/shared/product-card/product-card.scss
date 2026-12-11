@@ -1,0 +1,96 @@
+:host {
+  display: block;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px 20px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 190px;
+
+  img {
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-top: 16px;
+}
+
+.name {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-style: italic;
+}
+
+.expiry {
+  margin: 0;
+  font-style: italic;
+  font-size: 17px;
+}
+
+.expiry {
+  margin-bottom: 8px;
+}
+
+.add {
+  align-self: flex-end;
+  margin-top: auto;
+}
+
+/* Small card in "Recommended for you". */
+.compact {
+  padding: 8px 16px 12px;
+  border-radius: 0;
+
+  .image {
+    height: 120px;
+  }
+
+  .body {
+    margin-top: 8px;
+  }
+
+  .name {
+    font-weight: 500;
+    text-transform: none;
+  }
+
+  .prices,
+  .expiry {
+    font-size: 15px;
+    font-style: normal;
+  }
+
+  .price-now {
+    font-weight: 400;
+  }
+}

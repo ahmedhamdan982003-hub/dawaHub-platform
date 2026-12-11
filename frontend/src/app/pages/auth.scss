@@ -1,0 +1,41 @@
+/* Shared by the login and register pages. */
+.auth {
+  display: flex;
+  justify-content: center;
+  padding-block: 56px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px clamp(20px, 5vw, 48px);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-soft);
+
+  h1 {
+    color: var(--color-primary);
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    margin: 8px 0 28px;
+    color: var(--color-muted);
+  }
+
+  .alert {
+    margin-bottom: 16px;
+  }
+
+  .submit {
+    margin-top: 8px;
+    padding-block: 12px;
+    font-size: 18px;
+  }
+
+  .switch {
+    margin: 24px 0 0;
+    text-align: center;
+  }
+}

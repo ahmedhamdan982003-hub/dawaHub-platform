@@ -1,0 +1,135 @@
+.intro {
+  background: var(--color-surface);
+  padding-block: 32px 24px;
+  text-align: center;
+}
+
+.page-title {
+  font-size: clamp(36px, 5vw, 56px);
+}
+
+.tagline {
+  margin: 8px 0 0;
+  font-size: clamp(20px, 2.5vw, 28px);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: clamp(16px, 1.8vw, 22px);
+}
+
+.shop {
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 32px;
+  padding-block: 24px 48px;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h2 {
+    margin: 16px 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  hr {
+    width: 100%;
+    margin: 8px 0 0;
+    border: none;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .link-button {
+    align-self: flex-start;
+  }
+}
+
+.filter-box {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+}
+
+.search {
+  font-weight: 400;
+  font-style: italic;
+  font-size: 17px;
+}
+
+.toggle {
+  cursor: pointer;
+
+  &.on {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+  }
+}
+
+.count {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+
+  .state-message {
+    grid-column: 1 / -1;
+  }
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+  font-size: 22px;
+  font-weight: 700;
+
+  button {
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+.page-number {
+  min-width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+
+  &.current {
+    background: var(--color-primary) !important;
+    color: #fff;
+  }
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .filters h2 {
+    margin-top: 0;
+  }
+}

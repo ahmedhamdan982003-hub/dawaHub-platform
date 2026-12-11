@@ -1,0 +1,112 @@
+@if (batches.isLoading()) {
+  <p class="state-message">{{ 'common.loading' | t }}</p>
+} @else if (batches.error()) {
+  <div class="state-message">
+    <p>{{ 'common.loadError' | t }}</p>
+    <button type="button" class="btn btn-outline" (click)="batches.reload()">
+      {{ 'common.retry' | t }}
+    </button>
+  </div>
+} @else if (product(); as product) {
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol class="container">
+      <li>
+        <a routerLink="/">{{ 'nav.home' | t }}</a>
+      </li>
+      @if (product.category_name) {
+        <li>
+          <a routerLink="/products"
+            ><bdi>{{ product.category_name }}</bdi></a
+          >
+        </li>
+      }
+      <li aria-current="page">
+        <bdi>{{ product.product_name }}</bdi>
+      </li>
+    </ol>
+  </nav>
+
+  <section class="container details">
+    <div class="image">
+      <img
+        [src]="product.image_url || 'images/product-placeholder.svg'"
+        [alt]="'common.productImage' | t: { name: product.product_name }"
+      />
+    </div>
+
+    <div class="info">
+      <h1>
+        <bdi>{{ product.product_name }}</bdi>
+      </h1>
+      @if (product.description) {
+        <p class="description">
+          <bdi>{{ product.description }}</bdi>
+        </p>
+      }
+      @if (!product.is_otc) {
+        <p class="badge">{{ 'common.prescription' | t }}</p>
+      }
+
+      @if (originalPrice(); as original) {
+        <p class="price-was">{{ original | egp }}</p>
+      }
+      <p class="price">
+        <span class="amount">{{ price() | egp }}</span>
+        @if (discount() > 0) {
+          <span class="save">{{ 'details.save' | t: { percent: discount() } }}</span>
+        }
+      </p>
+
+      <p class="row">
+        <strong>{{ 'details.expirationDate' | t }}</strong>
+        <span class="expiry ltr" [class.text-danger]="urgent()">
+          {{ product.expires_on | date: 'dd/MM/yyyy' }}
+        </span>
+      </p>
+      @if (urgent()) {
+        <p class="urgent">
+          <strong class="text-danger">{{ 'details.urgent' | t }}</strong>
+          {{ 'details.urgentText' | t }}
+        </p>
+      }
+
+      <p class="row">
+        <strong>{{ 'details.stock' | t }}</strong>
+        {{
+          (lowStock() ? 'details.onlyLeft' : 'details.available')
+            | t: { count: product.quantity_available }
+        }}
+      </p>
+      <p class="row muted">
+        <strong>{{ 'details.soldBy' | t }}</strong> {{ product.pharmacy_name }} ·
+        {{ 'details.batch' | t }} {{ product.batch_number }}
+      </p>
+
+      <div class="buy">
+        <app-quantity-stepper [(value)]="quantity" [max]="canAdd()" />
+        <button type="button" class="btn add" [disabled]="canAdd() < 1" (click)="addToCart()">
+          {{ (justAdded() ? 'common.added' : 'common.addToCart') | t }}
+        </button>
+      </div>
+      @if (inCart() > 0) {
+        <a routerLink="/cart" class="in-cart">{{ 'details.inCart' | t: { count: inCart() } }}</a>
+      }
+    </div>
+  </section>
+
+  @if (recommended().length > 0) {
+    <section class="container recommended">
+      <h2 class="section-title">{{ 'details.recommended' | t }}</h2>
+      <div class="recommended-grid">
+        @for (item of recommended(); track item.batch_id) {
+          <app-product-card [product]="item" variant="compact" />
+        }
+      </div>
+    </section>
+  }
+} @else {
+  <div class="state-message">
+    <p>{{ 'details.notFound' | t }}</p>
+    <a class="btn btn-primary" routerLink="/products">{{ 'details.backToProducts' | t }}</a>
+  </div>
+}

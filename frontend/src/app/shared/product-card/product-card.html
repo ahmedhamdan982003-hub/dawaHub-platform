@@ -1,0 +1,40 @@
+<article class="product-card" [class.compact]="variant() === 'compact'">
+  <a class="image" [routerLink]="['/products', product().batch_id]">
+    <img
+      [src]="image()"
+      [alt]="'common.productImage' | t: { name: product().product_name }"
+      loading="lazy"
+    />
+  </a>
+
+  <div class="body">
+    <a class="name" [routerLink]="['/products', product().batch_id]"
+      ><bdi>{{ product().product_name }}</bdi></a
+    >
+
+    <p class="prices">
+      @if (originalPrice(); as original) {
+        <span class="price-old">{{ original | egp }}</span>
+      }
+      <span class="price-now">{{ price() | egp }}</span>
+    </p>
+
+    @if (showExpiry()) {
+      <p class="expiry">
+        {{ 'common.expiration' | t }}.
+        <span class="ltr">{{ product().expires_on | date: 'dd/MM/yyyy' }}</span>
+      </p>
+    }
+
+    @if (variant() === 'default') {
+      <button
+        type="button"
+        class="btn btn-primary btn-sm add"
+        [disabled]="soldOut()"
+        (click)="addToCart()"
+      >
+        {{ (justAdded() ? 'common.added' : 'common.addToCart') | t }}
+      </button>
+    }
+  </div>
+</article>

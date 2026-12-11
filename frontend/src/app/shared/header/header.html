@@ -1,0 +1,82 @@
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" routerLink="/" (click)="closeMenu()">{{ 'brand' | t }}</a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="main-nav"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      <span class="visually-hidden">{{ 'nav.menu' | t }}</span>
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <path
+          d="M3 6h18M3 12h18M3 18h18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+
+    <nav id="main-nav" class="nav" [class.open]="menuOpen()">
+      <ul class="links">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+          >
+            {{ 'nav.home' | t }}
+          </a>
+        </li>
+        <li>
+          <a routerLink="/products" routerLinkActive="active" (click)="closeMenu()">{{
+            'nav.products' | t
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">{{
+            'nav.about' | t
+          }}</a>
+        </li>
+      </ul>
+
+      <div class="actions">
+        <button type="button" class="lang" (click)="i18n.toggle(); closeMenu()">
+          {{ 'nav.switchLanguage' | t }}
+        </button>
+
+        @if (auth.isLoggedIn()) {
+          <a routerLink="/orders" class="account" (click)="closeMenu()">{{ 'nav.myOrders' | t }}</a>
+          <button type="button" class="link-button" (click)="logout()">
+            {{ 'nav.logout' | t }}
+          </button>
+        } @else {
+          <a routerLink="/login" class="account" (click)="closeMenu()">{{ 'nav.login' | t }}</a>
+        }
+
+        <a routerLink="/cart" class="cart" (click)="closeMenu()">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+            <path
+              d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="10" cy="20.5" r="1.4" fill="currentColor" />
+            <circle cx="17" cy="20.5" r="1.4" fill="currentColor" />
+          </svg>
+          <span class="visually-hidden">{{ 'nav.cart' | t }}</span>
+          @if (cart.count() > 0) {
+            <span class="badge">{{ cart.count() }}</span>
+          }
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>

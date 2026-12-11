@@ -60,6 +60,12 @@ which keeps the initial project simple while leaving room to grow.
 
 Run `npm run check` to check JavaScript syntax.
 
+## Frontend (Angular)
+
+The buyer website lives in `frontend/` (Angular 22). Start the API first, then run
+`npm install && npm start` inside `frontend/` and open <http://localhost:4200>.
+See [`frontend/README.md`](frontend/README.md) for details.
+
 ## Project layout
 
 ```text

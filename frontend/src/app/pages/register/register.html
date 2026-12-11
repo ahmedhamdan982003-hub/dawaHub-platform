@@ -1,0 +1,89 @@
+<div class="container auth">
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h1>{{ 'auth.registerTitle' | t }}</h1>
+    <p class="subtitle">{{ 'auth.registerSubtitle' | t }}</p>
+
+    @if (errorKey(); as key) {
+      <p class="alert" role="alert">{{ key | t }}</p>
+    }
+
+    <div class="field">
+      <label for="full_name">{{ 'auth.fullName' | t }}</label>
+      <input
+        id="full_name"
+        class="input"
+        formControlName="full_name"
+        autocomplete="name"
+        [class.invalid]="showError('full_name')"
+      />
+      @if (showError('full_name')) {
+        <span class="field-error">{{ 'auth.required' | t }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">{{ 'auth.email' | t }}</label>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [class.invalid]="showError('email')"
+      />
+      @if (showError('email')) {
+        <span class="field-error">
+          {{
+            (form.controls.email.hasError('required') ? 'auth.required' : 'auth.emailInvalid') | t
+          }}
+        </span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">{{ 'auth.password' | t }}</label>
+      <input
+        id="password"
+        class="input"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        [attr.minlength]="minPassword"
+        [class.invalid]="showError('password')"
+      />
+      @if (showError('password')) {
+        <span class="field-error">
+          {{
+            (form.controls.password.hasError('required') ? 'auth.required' : 'auth.passwordMin') | t
+          }}
+        </span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">{{ 'auth.confirmPassword' | t }}</label>
+      <input
+        id="confirmPassword"
+        class="input"
+        type="password"
+        formControlName="confirmPassword"
+        autocomplete="new-password"
+        [class.invalid]="showError('confirmPassword') || showMismatch()"
+      />
+      @if (showError('confirmPassword')) {
+        <span class="field-error">{{ 'auth.required' | t }}</span>
+      } @else if (showMismatch()) {
+        <span class="field-error">{{ 'auth.passwordMismatch' | t }}</span>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block submit" [disabled]="submitting()">
+      {{ (submitting() ? 'auth.creating' : 'auth.createAccount') | t }}
+    </button>
+
+    <p class="switch">
+      {{ 'auth.haveAccount' | t }}
+      <a routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">{{ 'auth.signIn' | t }}</a>
+    </p>
+  </form>
+</div>
