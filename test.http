@@ -1,0 +1,81 @@
+### 1. تسجيل دخول الصيدلية (البائع الذي أنشأناه سابقاً)
+# @name sellerLogin
+POST http://localhost:3000/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "ahmed@dawahub.com",
+  "password": "password123"
+}
+
+### 2. إكمال ملف الصيدلية (Pharmacy Profile)
+POST http://localhost:3000/api/v1/inventory/profile
+Content-Type: application/json
+Authorization: Bearer {{sellerLogin.response.body.token}}
+
+{
+  "pharmacy_name": "Al-Shifa Pharmacy",
+  "registration_number": "EG-PH-9988",
+  "address": "El-Basatin, Cairo"
+}
+
+### 3. إضافة دواء للكتالوج (Panadol)
+POST http://localhost:3000/api/v1/products
+Content-Type: application/json
+Authorization: Bearer {{sellerLogin.response.body.token}}
+
+{
+  "category_id": 1,
+  "name": "Panadol Extra 500mg",
+  "description": "24 Tablets",
+  "product_code": "PND-500",
+  "is_otc": true
+}
+
+### 4. إضافة دفعة دواء قريبة الانتهاء للمخزون (Batch)
+POST http://localhost:3000/api/v1/inventory/batches
+Content-Type: application/json
+Authorization: Bearer {{sellerLogin.response.body.token}}
+
+{
+  "product_id": 1,
+  "batch_number": "B-2026-X",
+  "expires_on": "2026-12-30",
+  "quantity_available": 20,
+  "unit_price": 45.50
+}
+
+### 5. إنشاء حساب لمشتري جديد (Buyer)
+POST http://localhost:3000/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Mohamed Buyer",
+  "email": "buyer@dawahub.com",
+  "password": "password123",
+  "role": "buyer"
+}
+
+### 6. تسجيل دخول المشتري
+# @name buyerLogin
+POST http://localhost:3000/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "buyer@dawahub.com",
+  "password": "password123"
+}
+
+### 7. المشتري يشتري 3 علب من الدفعة رقم 1!
+POST http://localhost:3000/api/v1/orders
+Content-Type: application/json
+Authorization: Bearer {{buyerLogin.response.body.token}}
+
+{
+  "items": [
+    {
+      "inventory_batch_id": 1,
+      "quantity": 3
+    }
+  ]
+}
