@@ -52,7 +52,8 @@ router.post('/categories', authenticate, authorizeRole('seller', 'admin'), async
 router.get('/', async (req, res, next) => {
   try {
     const result = await pool.query(
-      `SELECT p.id, p.name, p.description, p.product_code, p.is_otc, c.name AS category_name
+      `SELECT p.id, p.name, p.description, p.product_code, p.image_url, p.is_otc,
+              c.name AS category_name
        FROM products p
        LEFT JOIN categories c ON p.category_id = c.id
        WHERE p.is_active = true
@@ -66,7 +67,7 @@ router.get('/', async (req, res, next) => {
 
 // إضافة منتج/دواء جديد للكتالوج (محمي: للبائع والمدير فقط)
 router.post('/', authenticate, authorizeRole('seller', 'admin'), async (req, res, next) => {
-  const { category_id, name, description, product_code, is_otc } = req.body;
+  const { category_id, name, description, product_code, image_url, is_otc } = req.body;
 
   if (!name) {
     return res.status(400).json({ error: 'Product name is required.' });
@@ -74,14 +75,15 @@ router.post('/', authenticate, authorizeRole('seller', 'admin'), async (req, res
 
   try {
     const result = await pool.query(
-      `INSERT INTO products (category_id, name, description, product_code, is_otc)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, category_id, name, description, product_code, is_otc, created_at`,
+      `INSERT INTO products (category_id, name, description, product_code, image_url, is_otc)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, category_id, name, description, product_code, image_url, is_otc, created_at`,
       [
         category_id || null,
         name.trim(),
         description || '',
         product_code || null,
+        image_url || null,
         is_otc !== undefined ? is_otc : true
       ]
     );

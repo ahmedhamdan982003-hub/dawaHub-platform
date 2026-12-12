@@ -6,6 +6,8 @@ export interface ProductBatch {
   quantity_available: number;
   /** Postgres numeric columns arrive as strings. */
   unit_price: string | number;
+  discount?: string | number | null;
+  packaging_unit?: PackagingUnit | null;
   product_id: number;
   product_name: string;
   description: string;
@@ -15,9 +17,11 @@ export interface ProductBatch {
   pharmacy_address: string;
   /** Not returned by the API yet. Shown as the crossed-out price when present. */
   original_price?: string | number | null;
-  /** Not returned by the API yet. A placeholder is shown when missing. */
+  /** Optional product image URL; a placeholder is shown when missing. */
   image_url?: string | null;
 }
+
+export type PackagingUnit = 'Strip' | 'Packet' | 'Bottle' | 'Pack';
 
 export interface Category {
   id: number;

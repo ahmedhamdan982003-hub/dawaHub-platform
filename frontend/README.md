@@ -61,12 +61,15 @@ add a key to both files and use it in a template with `{{ 'section.key' | t }}`.
 
 ## Backend gaps
 
-The design needs some data the API does not send yet. The frontend is ready for it:
+The API returns product image URLs and the raw inventory-batch discount field.
+Some design data is still not derived or sent:
 
-- **Original price / discount**: the design shows an old price and "Save 25%". Add
-  `original_price` to `GET /inventory/batches` and the old price, savings and the
-  "Discount > 50%" filter start working.
-- **Product images**: add `image_url` to batches. Until then a placeholder image is shown.
+- **Original price / discount**: `discount` is passed through as stored and does
+  not affect `unit_price`. The design's crossed-out original price, savings, and
+  "Discount > 50%" filter still need an agreed discount formula or an
+  `original_price` field in `GET /inventory/batches`.
+- **Product images**: `image_url` comes from the product record; a placeholder
+  is shown when it is missing.
 - **Single product**: there is no `GET /inventory/batches/:id`, so the details page loads the
   full list and picks one batch.
 - **Shipping details**: checkout sends `shipping: { full_name, mobile, address, city, email }`

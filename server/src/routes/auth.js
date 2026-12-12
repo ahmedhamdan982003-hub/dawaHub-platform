@@ -72,9 +72,9 @@ router.post('/register', async (req,res,next) => {
 router.post('/login', async (req, res, next) => {
   const { email, password } = req.body;
 
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Please provide both email and password.' });
-  }
+  // if (!email || !password) {
+  //   return res.status(400).json({ error: 'Please provide both email and password.' });
+  // }
 
   try {
     // البحث عن المستخدم وجلب دوره

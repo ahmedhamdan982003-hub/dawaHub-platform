@@ -3,6 +3,7 @@ const pool = require('../db/pool');
 const { authenticate, authorizeRole } = require('../middlewares/authMiddleware');
 
 const router = express.Router();
+const PACKAGING_UNITS = ['Strip', 'Packet', 'Bottle', 'Pack'];
 
 
 //  تسجيل أو تحديث ملف الصيدلية (Seller Profile)
@@ -44,11 +45,32 @@ router.post('/profile', authenticate, authorizeRole('seller'), async (req, res, 
 //  إضافة دفعة دواء قريبة الانتهاء للمخزون (Add Batch)
 
 router.post('/batches', authenticate, authorizeRole('seller'), async (req, res, next) => {
-  const { product_id, batch_number, expires_on, quantity_available, unit_price } = req.body;
+  const {
+    product_id,
+    batch_number,
+    expires_on,
+    quantity_available,
+    unit_price,
+    discount,
+    packaging_unit
+  } = req.body;
   const sellerId = req.user.userId;
 
   if (!product_id || !batch_number || !expires_on || quantity_available === undefined || unit_price === undefined) {
     return res.status(400).json({ error: 'All batch fields (product_id, batch_number, expires_on, quantity_available, unit_price) are required.' });
+  }
+
+  const discountValue = discount == null ? 0 : Number(discount);
+  const validDiscount =
+    discount == null ||
+    ((typeof discount === 'number' || typeof discount === 'string') &&
+      String(discount).trim() !== '' &&
+      Number.isFinite(discountValue));
+  if (!validDiscount || discountValue < 0) {
+    return res.status(400).json({ error: 'Discount must be a non-negative number.' });
+  }
+  if (packaging_unit != null && !PACKAGING_UNITS.includes(packaging_unit)) {
+    return res.status(400).json({ error: 'Invalid packaging_unit.' });
   }
 
   try {
@@ -64,10 +86,20 @@ router.post('/batches', authenticate, authorizeRole('seller'), async (req, res, 
 
     // إضافة الدفعة لجدول المخزون
     const result = await pool.query(
-      `INSERT INTO inventory_batches (seller_id, product_id, batch_number, expires_on, quantity_available, unit_price)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO inventory_batches
+         (seller_id, product_id, batch_number, expires_on, quantity_available, unit_price, discount, packaging_unit)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
-      [sellerId, product_id, batch_number.trim(), expires_on, quantity_available, unit_price]
+      [
+        sellerId,
+        product_id,
+        batch_number.trim(),
+        expires_on,
+        quantity_available,
+        unit_price,
+        discountValue,
+        packaging_unit ?? null
+      ]
     );
 
     res.status(201).json({
@@ -119,9 +151,12 @@ router.get('/batches', async (req, res, next) => {
         ib.expires_on,
         ib.quantity_available,
         ib.unit_price,
+        ib.discount,
+        ib.packaging_unit,
         p.id AS product_id,
         p.name AS product_name,
         p.description,
+        p.image_url,
         p.is_otc,
         c.name AS category_name,
         sp.pharmacy_name,

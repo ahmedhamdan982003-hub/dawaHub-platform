@@ -32,6 +32,9 @@ which keeps the initial project simple while leaving room to grow.
    cp .env.example .env
    ```
 
+   Set `JWT_SECRET` in `.env` to a unique, random secret before starting the
+   server. For example, generate one with `openssl rand -hex 32`.
+
 3. As a PostgreSQL administrator, create the application user:
 
    ```sh
@@ -44,10 +47,14 @@ which keeps the initial project simple while leaving room to grow.
    createdb --owner=dawahub dawahub
    psql "postgresql://postgres:password@localhost:5432/dawahub" \
      -f server/src/db/migrations/001_initial_schema.sql
+   psql "postgresql://postgres:password@localhost:5432/dawahub" \
+     -f server/src/db/migrations/002_product_images_and_batch_metadata.sql
    ```
 
    `.env.example` contains the matching `DATABASE_URL`. These credentials are
    for local development only; use a strong password outside local development.
+   The second migration adds product image URLs and inventory batch discount
+   and packaging metadata. It is safe to apply if those columns already exist.
 
 5. Start the server:
 
@@ -90,9 +97,12 @@ The initial migration separates shared `products` from seller-owned
 dates and quantities. Order items reference the batch and preserve the
 product, price, and discount snapshots used at checkout.
 
-The migration creates the foundational users, seller profiles, roles, catalog,
-inventory, orders, and payments tables. It does not create default accounts or
-implement checkout, authentication, payment processing, or expiry jobs.
+The migrations create the foundational users, seller profiles, roles, catalog,
+inventory, orders, and payments tables, with product image URLs and inventory
+batch metadata. The non-negative numeric `discount` value is stored as metadata;
+it does not change `unit_price` or derive an original price. Migrations do not
+create default accounts or implement checkout, authentication, payment
+processing, or expiry jobs.
 
 ## API Endpoints
 
@@ -101,7 +111,7 @@ All API routes are prefixed with `/api/v1`. Protected routes require a valid JWT
 ### Setup Notes for Team Members
 After pulling these changes, make sure to:
 1. Run `npm install` to install `bcryptjs` and `jsonwebtoken`.
-2. Add `JWT_SECRET=your_secret_key` to your local `.env` file.
+2. Set `JWT_SECRET` in your local `.env` file to a unique, random value.
 
 ### Authentication (`/api/v1/auth`)
 - `POST /register` — Register a new user (`buyer` or `seller`).
@@ -115,14 +125,16 @@ After pulling these changes, make sure to:
   - Body: `{ "name": "..." }`
 - `GET /` — *(Public)* List all active catalog products.
 - `POST /` — *(Seller / Admin)* Add a new product to the catalog.
-  - Body: `{ "category_id": 1, "name": "...", "description": "...", "product_code": "...", "is_otc": true }`
+  - Body: `{ "category_id": 1, "name": "...", "description": "...", "product_code": "...", "image_url": "...", "is_otc": true }`
 
 ### Inventory & Seller Profiles (/api/v1/inventory)
 - POST /profile — (Seller) Create or update pharmacy profile details.
   - Body: { "pharmacy_name": "...", "registration_number": "...", "address": "..." }
 - POST /batches — (Seller) Add a near-expiry batch to inventory.
-  - Body: { "product_id": 1, "batch_number": "...", "expires_on": "YYYY-MM-DD", "quantity_available": 10, "unit_price": 25.00 }
+  - Body: { "product_id": 1, "batch_number": "...", "expires_on": "YYYY-MM-DD", "quantity_available": 10, "unit_price": 25.00, "discount": 10, "packaging_unit": "Bottle" }
+  - `discount` is optional (defaults to `0`); `packaging_unit` is optional and accepts `Strip`, `Packet`, `Bottle`, or `Pack`.
 - GET /batches — (Public) List available non-expired batches sorted by nearest expiry date.
+  - Includes the product `image_url`, batch `discount`, and `packaging_unit`.
   - Optional Query Params: ?search=keyword&category_id=1
 
 ### Orders (/api/v1/orders)
