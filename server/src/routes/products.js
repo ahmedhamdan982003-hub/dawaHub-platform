@@ -47,13 +47,11 @@ router.post('/categories', authenticate, authorizeRole('seller', 'admin'), async
 
 // 2. قسم كتالوج الأدوية والمنتجات (Products)
 
-
-// عرض جميع المنتجات النشطة مع اسم التصنيف (متاح للجميع)
+// عرض جميع المنتجات النشطة مع اسم التصنيف وصورة المنتج (متاح للجميع)
 router.get('/', async (req, res, next) => {
   try {
     const result = await pool.query(
-      `SELECT p.id, p.name, p.description, p.product_code, p.image_url, p.is_otc,
-              c.name AS category_name
+      `SELECT p.id, p.name, p.description, p.product_code, p.image_url, p.is_otc, c.name AS category_name
        FROM products p
        LEFT JOIN categories c ON p.category_id = c.id
        WHERE p.is_active = true
@@ -93,16 +91,13 @@ router.post('/', authenticate, authorizeRole('seller', 'admin'), async (req, res
       product: result.rows.at(0)
     });
   } catch (error) {
-    // منع تكرار كود المنتج (Barcode/SKU)
     if (error.code === '23505') {
       return res.status(409).json({ error: 'A product with this code already exists.' });
     }
-    // إذا أدخل رقم تصنيف غير موجود في قاعدة البيانات
     if (error.code === '23503') {
       return res.status(400).json({ error: 'Invalid category_id provided.' });
     }
     next(error);
   }
 });
-
 module.exports = router;

@@ -1,4 +1,4 @@
-### 1. تسجيل دخول الصيدلية (البائع الذي أنشأناه سابقاً)
+### 1. تسجيل دخول الصيدلية 
 # @name sellerLogin
 POST http://localhost:3000/api/v1/auth/login
 Content-Type: application/json
@@ -79,3 +79,35 @@ Authorization: Bearer {{buyerLogin.response.body.token}}
     }
   ]
 }
+
+### 8. اختبار إضافة منتج جديد مع رابط صورة (image_url)
+POST http://localhost:3000/api/v1/products
+Content-Type: application/json
+Authorization: Bearer {{sellerLogin.response.body.token}}
+
+{
+  "category_id": 1,
+  "name": "Vitamin C 1000mg",
+  "description": "Effervescent tablets - 20 tabs",
+  "product_code": "VIT-C-1000",
+  "image_url": "https://example.com",
+  "is_otc": true
+}
+
+### 9. اختبار إضافة دفعة مخزون مع الخصم ووحدة التغليف (discount & packaging_unit)
+POST http://localhost:3000/api/v1/inventory/batches
+Content-Type: application/json
+Authorization: Bearer {{sellerLogin.response.body.token}}
+
+{
+  "product_id": 2,
+  "batch_number": "B-VITC-2026",
+  "expires_on": "2026-12-31",
+  "quantity_available": 15,
+  "unit_price": 60.00,
+  "discount": 15,
+  "packaging_unit": "Bottle"
+}
+
+### 10. عرض الدفعات المتاحة للتأكد من ظهور الصورة والخصم ووحدة التغليف
+GET http://localhost:3000/api/v1/inventory/batches?search=Vitamin

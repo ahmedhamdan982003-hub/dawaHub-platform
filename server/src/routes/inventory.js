@@ -42,39 +42,24 @@ router.post('/profile', authenticate, authorizeRole('seller'), async (req, res, 
 });
 
 
-//  إضافة دفعة دواء قريبة الانتهاء للمخزون (Add Batch)
+
+// 2. إضافة دفعة دواء قريبة الانتهاء للمخزون (Add Batch)
 
 router.post('/batches', authenticate, authorizeRole('seller'), async (req, res, next) => {
-  const {
-    product_id,
-    batch_number,
-    expires_on,
-    quantity_available,
-    unit_price,
-    discount,
-    packaging_unit
-  } = req.body;
+  const { product_id, batch_number, expires_on, quantity_available, unit_price, discount, packaging_unit } = req.body;
   const sellerId = req.user.userId;
 
   if (!product_id || !batch_number || !expires_on || quantity_available === undefined || unit_price === undefined) {
     return res.status(400).json({ error: 'All batch fields (product_id, batch_number, expires_on, quantity_available, unit_price) are required.' });
   }
 
-  const discountValue = discount == null ? 0 : Number(discount);
-  const validDiscount =
-    discount == null ||
-    ((typeof discount === 'number' || typeof discount === 'string') &&
-      String(discount).trim() !== '' &&
-      Number.isFinite(discountValue));
-  if (!validDiscount || discountValue < 0) {
-    return res.status(400).json({ error: 'Discount must be a non-negative number.' });
-  }
-  if (packaging_unit != null && !PACKAGING_UNITS.includes(packaging_unit)) {
-    return res.status(400).json({ error: 'Invalid packaging_unit.' });
+  // التحقق من صحة وحدة التغليف إذا تم إرسالها
+  if (packaging_unit && !PACKAGING_UNITS.includes(packaging_unit)) {
+    return res.status(400).json({ error: 'Invalid packaging_unit. Allowed values: Strip, Packet, Bottle, Pack.' });
   }
 
   try {
-    // التأكد أولاً أن الصيدلية أكملت ملفها الشخصي
+       // التأكد أولاً أن الصيدلية أكملت ملفها الشخصي
     const profileCheck = await pool.query(
       'SELECT user_id, approved_at FROM seller_profiles WHERE user_id = $1',
       [sellerId]
@@ -83,11 +68,9 @@ router.post('/batches', authenticate, authorizeRole('seller'), async (req, res, 
     if (profileCheck.rows.length === 0) {
       return res.status(403).json({ error: 'Please complete your pharmacy profile first.' });
     }
-
-    // إضافة الدفعة لجدول المخزون
+        // إضافة الدفعة لجدول المخزون
     const result = await pool.query(
-      `INSERT INTO inventory_batches
-         (seller_id, product_id, batch_number, expires_on, quantity_available, unit_price, discount, packaging_unit)
+      `INSERT INTO inventory_batches (seller_id, product_id, batch_number, expires_on, quantity_available, unit_price, discount, packaging_unit)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
       [
@@ -97,8 +80,8 @@ router.post('/batches', authenticate, authorizeRole('seller'), async (req, res, 
         expires_on,
         quantity_available,
         unit_price,
-        discountValue,
-        packaging_unit ?? null
+        discount !== undefined ? discount : 0,
+        packaging_unit || null
       ]
     );
 
@@ -118,7 +101,7 @@ router.post('/batches', authenticate, authorizeRole('seller'), async (req, res, 
 });
 
 
-// 3. عرض الأدوية المتاحة في السوق مع البحث والفلترة
+// 3. عرض الأدوية المخفضة المتاحة في السوق مع البحث والفلترة
 
 router.get('/batches', async (req, res, next) => {
   const { search, category_id } = req.query;
@@ -131,14 +114,12 @@ router.get('/batches', async (req, res, next) => {
     ];
     const values = [];
 
-    // إذا كتب المستخدم كلمة في مربع البحث (يبحث عن اسم الدواء أو الصيدلية أو التصنيف)
     if (search) {
       values.push(`%${search.trim()}%`);
       const idx = values.length;
       conditions.push(`(p.name ILIKE $${idx} OR sp.pharmacy_name ILIKE $${idx} OR c.name ILIKE $${idx})`);
     }
 
-    // إذا اختار المستخدم تصنيفاً محدداً من القائمة المنسدلة
     if (category_id) {
       values.push(category_id);
       conditions.push(`p.category_id = $${values.length}`);
@@ -175,5 +156,4 @@ router.get('/batches', async (req, res, next) => {
     next(error);
   }
 });
-
 module.exports = router;
